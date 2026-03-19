@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA & CGPA Calculator</title>
+<style>
+/* ============================================================
+   ALL STYLES SELF-CONTAINED — NO EXTERNAL CSS — COPY-PASTE SAFE
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.gpa-calc-root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+  line-height: 1.5;
+}
+
+.gpa-calc-root * {
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.gpa-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.gpa-header {
+  text-align: center;
+  padding: 32px 0 28px;
+}
+
+.gpa-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(56,189,248,0.35);
+  background: rgba(56,189,248,0.08);
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.gpa-title {
+  font-size: clamp(24px, 5vw, 40px);
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.gpa-title-accent {
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gpa-subtitle {
+  color: #8b949e;
+  font-size: 14px;
+}
+
+.gpa-tabs {
+  display: flex;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  padding: 5px;
+  gap: 5px;
+  margin-bottom: 22px;
+}
+
+.gpa-tab {
+  flex: 1;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #8b949e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+
+.gpa-tab:hover {
+  background: #21262d;
+  color: #e6edf3;
+}
+
+.gpa-tab-active {
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 16px rgba(124,58,237,0.3);
+}
+
+.gpa-panel { display: none; }
+.gpa-panel-active { display: block; }
+
+.gpa-result {
+  background: linear-gradient(135deg, #0f172a, #1a1f35);
+  border: 1px solid #1e3a5f;
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.gpa-result-left { flex: 1; min-width: 180px; }
+
+.gpa-result-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 6px;
+}
+
+.gpa-result-num {
+  font-size: clamp(42px, 10vw, 68px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.gpa-result-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 999px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.gpa-result-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  width: 0%;
+}
+
+.gpa-result-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.gpa-grade-pill {
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 800;
+  padding: 8px 20px;
+  border-radius: 10px;
+  background: rgba(245,197,24,0.12);
+  border: 1px solid rgba(245,197,24,0.3);
+  color: #f5c518;
+  letter-spacing: 1px;
+  min-width: 70px;
+  text-align: center;
+}
+
+.gpa-grade-desc {
+  font-size: 12px;
+  color: #8b949e;
+  text-align: right;
+}
+
+.gpa-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.gpa-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #21262d;
+}
+
+.gpa-tbl-head {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px 110px 42px;
+  gap: 8px;
+  padding: 0 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #8b949e;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 8px;
+}
+
+.gpa-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px 110px 42px;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  animation: gpaRowIn 0.25s ease;
+}
+
+@keyframes gpaRowIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.gpa-input {
+  width: 100%;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: #e6edf3;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.gpa-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+}
+
+.gpa-input-grade {
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.grade-col-a  { border-color: #22c55e !important; color: #22c55e !important; }
+.grade-col-b  { border-color: #38bdf8 !important; color: #38bdf8 !important; }
+.grade-col-c  { border-color: #f5c518 !important; color: #f5c518 !important; }
+.grade-col-d  { border-color: #f97316 !important; color: #f97316 !important; }
+.grade-col-f  { border-color: #ef4444 !important; color: #ef4444 !important; }
+
+.gpa-row-pts {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8b949e;
+  padding: 10px 4px;
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 9px;
+}
+
+.gpa-del {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(239,68,68,0.25);
+  background: rgba(239,68,68,0.08);
+  border-radius: 8px;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s;
+  flex-shrink: 0;
+}
+
+.gpa-del:hover { background: rgba(239,68,68,0.2); }
+
+.gpa-btn-row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.gpa-btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.gpa-btn-add {
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  color: #fff;
+}
+
+.gpa-btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.gpa-btn-outline {
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+}
+
+.gpa-btn-outline:hover { border-color: #38bdf8; color: #38bdf8; }
+
+.gpa-btn-clear {
+  background: rgba(239,68,68,0.09);
+  border: 1px solid rgba(239,68,68,0.22);
+  color: #ef4444;
+}
+
+.gpa-btn-clear:hover { background: rgba(239,68,68,0.18); }
+
+.gpa-hint {
+  background: rgba(56,189,248,0.07);
+  border: 1px solid rgba(56,189,248,0.18);
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 12px;
+  color: #8b949e;
+  margin-bottom: 16px;
+}
+
+.gpa-hint strong { color: #e6edf3; }
+
+.gpa-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.gpa-stat {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.gpa-stat-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.gpa-stat-lbl {
+  font-size: 11px;
+  color: #8b949e;
+  margin-top: 3px;
+}
+
+.gpa-sem-block {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 11px;
+  padding: 16px;
+  margin-bottom: 12px;
+  animation: gpaRowIn 0.25s ease;
+}
+
+.gpa-sem-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 12px;
+}
+
+.gpa-sem-row {
+  display: grid;
+  grid-template-columns: 1fr 130px 130px 42px;
+  gap: 9px;
+  align-items: center;
+}
+
+.gpa-scale-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.gpa-scale-item {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 9px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gpa-scale-g { font-weight: 700; color: #38bdf8; font-size: 14px; }
+.gpa-scale-p { font-size: 12px; color: #8b949e; }
+
+.gpa-class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gpa-class-item {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.gpa-class-name { font-size: 13px; font-weight: 600; color: #e6edf3; margin-bottom: 4px; }
+.gpa-class-range { font-size: 12px; color: #38bdf8; }
+
+.gpa-formula-box {
+  font-size: 13px;
+  color: #8b949e;
+  line-height: 1.9;
+}
+
+.gpa-formula-box strong { color: #e6edf3; }
+.gpa-formula-hl { color: #38bdf8; font-weight: 700; }
+
+.gpa-scale-sel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 11px;
+  margin-bottom: 18px;
+}
+
+.gpa-scale-sel-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b949e;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .gpa-tbl-head { grid-template-columns: 1fr 90px 90px 36px; }
+  .gpa-row      { grid-template-columns: 1fr 90px 90px 36px; }
+  .gpa-pts-col  { display: none !important; }
+  .gpa-sem-row  { grid-template-columns: 1fr 100px 100px 36px; }
+  .gpa-result   { flex-direction: column; }
+  .gpa-result-right { align-items: flex-start; }
+  .gpa-grade-desc { text-align: left; }
+}
+
+@media (max-width: 420px) {
+  .gpa-tbl-head { grid-template-columns: 1fr 80px 36px; }
+  .gpa-row      { grid-template-columns: 1fr 80px 36px; }
+  .gpa-cred-col { display: none !important; }
+  .gpa-sem-row  { grid-template-columns: 1fr 90px 36px; }
+  .gpa-sem-cred { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="gpa-calc-root">
+<div class="gpa-wrap">
+
+  <div class="gpa-header">
+    <div class="gpa-badge">&#x1F4DA; Free Academic Tool</div>
+    <h1 class="gpa-title">GPA &amp; <span class="gpa-title-accent">CGPA Calculator</span></h1>
+    <p class="gpa-subtitle">For BSN &middot; DPT &middot; MIT &middot; MLT &middot; SLP &middot; BBA &middot; MBBS &middot; Engineering &amp; all programs</p>
+  </div>
+
+  <div class="gpa-tabs">
+    <button class="gpa-tab gpa-tab-active" onclick="gpaSwitchTab('gpa',this)">&#x1F3AF; Semester GPA</button>
+    <button class="gpa-tab" onclick="gpaSwitchTab('cgpa',this)">&#x1F4CA; CGPA</button>
+    <button class="gpa-tab" onclick="gpaSwitchTab('scale',this)">&#x1F4CB; Grade Scale</button>
+  </div>
+
+  <!-- GPA PANEL -->
+  <div id="gpa-panel-gpa" class="gpa-panel gpa-panel-active">
+
+    <div class="gpa-result">
+      <div class="gpa-result-left">
+        <div class="gpa-result-lbl">Your Semester GPA</div>
+        <div class="gpa-result-num" id="gpa-num">0.00</div>
+        <div class="gpa-result-bar-bg"><div class="gpa-result-bar" id="gpa-bar"></div></div>
+      </div>
+      <div class="gpa-result-right">
+        <div class="gpa-grade-pill" id="gpa-pill">&mdash;</div>
+        <div class="gpa-grade-desc" id="gpa-desc">Add subjects to calculate</div>
+      </div>
+    </div>
+
+    <div class="gpa-scale-sel-row">
+      <span class="gpa-scale-sel-lbl">&#x1F4D0; GPA Scale:</span>
+      <select class="gpa-input" id="gpa-max-scale" style="width:auto;min-width:200px;" onchange="gpaRecalc()">
+        <option value="4">4.0 Scale (HEC Pakistan / USA)</option>
+        <option value="5">5.0 Scale</option>
+      </select>
+    </div>
+
+    <div class="gpa-hint">
+      &#x1F4A1; Enter each subject's <strong>Grade Points</strong> yourself — type any value like <strong>3.5, 2.7, 4.0, 1.3</strong> etc. Then enter Credit Hours for each subject.
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4D6; Enter Your Subjects</div>
+      <div class="gpa-tbl-head">
+        <div>Subject Name</div>
+        <div>Grade Points</div>
+        <div class="gpa-cred-col">Credit Hours</div>
+        <div class="gpa-pts-col">Weighted Pts</div>
+        <div></div>
+      </div>
+      <div id="gpa-rows-container"></div>
+      <div class="gpa-btn-row">
+        <button class="gpa-btn gpa-btn-add" onclick="gpaAddRow()">&#xFF0B; Add Subject</button>
+        <button class="gpa-btn gpa-btn-outline" onclick="gpaRecalc()">&#x21BB; Recalculate</button>
+        <button class="gpa-btn gpa-btn-clear" onclick="gpaClearAll()">&#x2715; Clear All</button>
+      </div>
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4C8; Summary</div>
+      <div class="gpa-stats">
+        <div class="gpa-stat"><div class="gpa-stat-val" id="gpa-s-subj">0</div><div class="gpa-stat-lbl">Subjects</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="gpa-s-cred">0</div><div class="gpa-stat-lbl">Total Credits</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="gpa-s-pts">0.00</div><div class="gpa-stat-lbl">Quality Points</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="gpa-s-hi">&#x2014;</div><div class="gpa-stat-lbl">Highest Grade Pts</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CGPA PANEL -->
+  <div id="gpa-panel-cgpa" class="gpa-panel">
+
+    <div class="gpa-result">
+      <div class="gpa-result-left">
+        <div class="gpa-result-lbl">Your Cumulative CGPA</div>
+        <div class="gpa-result-num" id="cgpa-num">0.00</div>
+        <div class="gpa-result-bar-bg"><div class="gpa-result-bar" id="cgpa-bar"></div></div>
+      </div>
+      <div class="gpa-result-right">
+        <div class="gpa-grade-pill" id="cgpa-pill">&mdash;</div>
+        <div class="gpa-grade-desc" id="cgpa-desc">Add semesters to calculate</div>
+      </div>
+    </div>
+
+    <div class="gpa-hint">
+      &#x1F4A1; Enter the <strong>GPA</strong> you received each semester (e.g. 3.2, 3.8, 2.9) and the total <strong>credit hours</strong> for that semester.
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4C5; Your Semesters</div>
+      <div id="cgpa-sems-container"></div>
+      <div class="gpa-btn-row">
+        <button class="gpa-btn gpa-btn-add" onclick="cgpaAddSem()">&#xFF0B; Add Semester</button>
+        <button class="gpa-btn gpa-btn-outline" onclick="cgpaRecalc()">&#x21BB; Recalculate</button>
+        <button class="gpa-btn gpa-btn-clear" onclick="cgpaClearAll()">&#x2715; Clear All</button>
+      </div>
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4C8; Summary</div>
+      <div class="gpa-stats">
+        <div class="gpa-stat"><div class="gpa-stat-val" id="cgpa-s-sems">0</div><div class="gpa-stat-lbl">Semesters</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="cgpa-s-cred">0</div><div class="gpa-stat-lbl">Total Credits</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="cgpa-s-pts">0.00</div><div class="gpa-stat-lbl">Total Quality Pts</div></div>
+        <div class="gpa-stat"><div class="gpa-stat-val" id="cgpa-s-best">&#x2014;</div><div class="gpa-stat-lbl">Best Semester GPA</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCALE PANEL -->
+  <div id="gpa-panel-scale" class="gpa-panel">
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4CB; Grade Points Reference (4.0 Scale)</div>
+      <div class="gpa-hint" style="margin-bottom:14px;">
+        &#x1F4A1; Use these as reference when entering <strong>Grade Points</strong> manually. You can also type custom values like 3.5, 2.8, etc.
+      </div>
+      <div class="gpa-scale-grid" id="scale-grid"></div>
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F393; CGPA Classification (HEC Pakistan)</div>
+      <div class="gpa-class-grid" id="class-grid"></div>
+    </div>
+
+    <div class="gpa-card">
+      <div class="gpa-card-title">&#x1F4D0; How GPA is Calculated</div>
+      <div class="gpa-formula-box">
+        <p style="margin-bottom:10px;"><strong>Formula:</strong><br>GPA = &Sigma;(Grade Points &times; Credit Hours) &divide; &Sigma;(Credit Hours)</p>
+        <p style="margin-bottom:10px;">
+          <strong>Example:</strong><br>
+          Math: 3.5 pts &times; 3 credits = 10.5<br>
+          English: 2.0 pts &times; 2 credits = 4.0<br>
+          Physics: 4.0 pts &times; 3 credits = 12.0<br>
+          GPA = 26.5 &divide; 8 = <span class="gpa-formula-hl">3.31</span>
+        </p>
+        <p><strong>CGPA:</strong><br>CGPA = &Sigma;(Semester GPA &times; Semester Credits) &divide; &Sigma;(All Credits)</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+var gpaGradeScale = [
+  {g:'A+',p:4.0},{g:'A',p:4.0},{g:'A-',p:3.7},
+  {g:'B+',p:3.3},{g:'B',p:3.0},{g:'B-',p:2.7},
+  {g:'C+',p:2.3},{g:'C',p:2.0},{g:'C-',p:1.7},
+  {g:'D+',p:1.3},{g:'D',p:1.0},{g:'F',p:0.0}
+];
+
+var gpaCgpaClass = [
+  {name:'Distinction / Summa Cum Laude', range:'3.70 – 4.00'},
+  {name:'Magna Cum Laude',               range:'3.30 – 3.69'},
+  {name:'Cum Laude / First Division',    range:'3.00 – 3.29'},
+  {name:'Second Division',               range:'2.50 – 2.99'},
+  {name:'Pass / Third Division',         range:'2.00 – 2.49'},
+  {name:'Fail / Below Passing',          range:'Below 2.00'}
+];
+
+var gpaRows = [];
+var cgpaSems = [];
+var gpaIdCtr = 0;
+var semIdCtr = 0;
+
+function gpaSwitchTab(tab, btn) {
+  var panels = document.querySelectorAll('.gpa-panel');
+  for (var i=0;i<panels.length;i++) panels[i].classList.remove('gpa-panel-active');
+  var tabs = document.querySelectorAll('.gpa-tab');
+  for (var i=0;i<tabs.length;i++) tabs[i].classList.remove('gpa-tab-active');
+  document.getElementById('gpa-panel-'+tab).classList.add('gpa-panel-active');
+  btn.classList.add('gpa-tab-active');
+  if (tab==='scale') gpaRenderScale();
+}
+
+function gpaAddRow(name,pts,credits) {
+  var id = ++gpaIdCtr;
+  gpaRows.push({id:id, name:name||'', pts:pts!==undefined?pts:'', credits:credits!==undefined?credits:3});
+  gpaRenderRows();
+}
+
+function gpaRenderRows() {
+  var c = document.getElementById('gpa-rows-container');
+  c.innerHTML = '';
+  for (var i=0;i<gpaRows.length;i++) {
+    var r = gpaRows[i];
+    var d = document.createElement('div');
+    d.className = 'gpa-row';
+    d.innerHTML =
+      '<input class="gpa-input" type="text" placeholder="Subject name" value="'+gpaEsc(r.name)+'" oninput="gpaUpd('+r.id+',\'name\',this.value)">' +
+      '<input class="gpa-input gpa-input-grade" id="gpa-gi-'+r.id+'" type="number" min="0" max="4" step="0.01" placeholder="0.0 – 4.0" value="'+(r.pts===''?'':r.pts)+'" oninput="gpaUpd('+r.id+',\'pts\',this.value);gpaColor('+r.id+')">' +
+      '<input class="gpa-input gpa-cred-col" type="number" min="1" max="6" step="0.5" placeholder="Credits" value="'+r.credits+'" oninput="gpaUpd('+r.id+',\'credits\',this.value)">' +
+      '<div class="gpa-row-pts gpa-pts-col" id="gpa-wt-'+r.id+'">—</div>' +
+      '<button class="gpa-del" onclick="gpaDelRow('+r.id+')">&#xD7;</button>';
+    c.appendChild(d);
+    if (r.pts !== '') gpaColor(r.id);
+  }
+  gpaRecalc();
+}
+
+function gpaColor(id) {
+  var el = document.getElementById('gpa-gi-'+id);
+  if (!el) return;
+  el.classList.remove('grade-col-a','grade-col-b','grade-col-c','grade-col-d','grade-col-f');
+  var v = parseFloat(el.value);
+  if (isNaN(v)) return;
+  if (v >= 3.7) el.classList.add('grade-col-a');
+  else if (v >= 3.0) el.classList.add('grade-col-b');
+  else if (v >= 2.0) el.classList.add('grade-col-c');
+  else if (v >= 1.0) el.classList.add('grade-col-d');
+  else el.classList.add('grade-col-f');
+}
+
+function gpaUpd(id,field,val) {
+  for (var i=0;i<gpaRows.length;i++) {
+    if (gpaRows[i].id===id) { gpaRows[i][field]=val; break; }
+  }
+  gpaRecalc();
+}
+
+function gpaDelRow(id) {
+  gpaRows = gpaRows.filter(function(r){return r.id!==id;});
+  gpaRenderRows();
+}
+
+function gpaClearAll() {
+  gpaRows = [];
+  gpaRenderRows();
+}
+
+function gpaRecalc() {
+  var ms = parseFloat(document.getElementById('gpa-max-scale').value)||4;
+  if (!gpaRows.length) { gpaSetRes(0,true,ms); return; }
+  var tp=0,tc=0,hp=-1;
+  for (var i=0;i<gpaRows.length;i++) {
+    var r=gpaRows[i];
+    var p=parseFloat(r.pts), c=parseFloat(r.credits);
+    var wEl=document.getElementById('gpa-wt-'+r.id);
+    if (isNaN(p)||isNaN(c)||c<=0) { if(wEl) wEl.textContent='—'; continue; }
+    var w=p*c; tp+=w; tc+=c;
+    if(p>hp) hp=p;
+    if(wEl) wEl.textContent=w.toFixed(2);
+  }
+  var gpa=tc>0?tp/tc:0;
+  gpaSetRes(gpa,false,ms);
+  document.getElementById('gpa-s-subj').textContent=gpaRows.length;
+  document.getElementById('gpa-s-cred').textContent=tc;
+  document.getElementById('gpa-s-pts').textContent=tp.toFixed(2);
+  document.getElementById('gpa-s-hi').textContent=hp>=0?hp.toFixed(2):'—';
+}
+
+function gpaSetRes(val,empty,ms) {
+  document.getElementById('gpa-num').textContent=val.toFixed(2);
+  document.getElementById('gpa-bar').style.width=Math.min((val/(ms||4))*100,100)+'%';
+  var d=gpaDesc(val,empty);
+  document.getElementById('gpa-pill').textContent=d.p;
+  document.getElementById('gpa-desc').textContent=d.d;
+}
+
+function cgpaAddSem(label,gpa,credits) {
+  var id=++semIdCtr;
+  var n=cgpaSems.length+1;
+  cgpaSems.push({id:id,label:label||('Semester '+n),gpa:gpa||'',credits:credits||''});
+  cgpaRenderSems();
+}
+
+function cgpaRenderSems() {
+  var c=document.getElementById('cgpa-sems-container');
+  c.innerHTML='';
+  for (var i=0;i<cgpaSems.length;i++) {
+    var s=cgpaSems[i];
+    var d=document.createElement('div');
+    d.className='gpa-sem-block';
+    d.innerHTML=
+      '<div class="gpa-sem-head">Semester '+(i+1)+'</div>'+
+      '<div class="gpa-sem-row">'+
+        '<input class="gpa-input" type="text" placeholder="Label (e.g. Fall 2024)" value="'+gpaEsc(s.label)+'" oninput="cgpaUpd('+s.id+',\'label\',this.value)">'+
+        '<input class="gpa-input gpa-input-grade" id="cgpa-gi-'+s.id+'" type="number" min="0" max="4" step="0.01" placeholder="Semester GPA" value="'+(s.gpa===''?'':s.gpa)+'" oninput="cgpaUpd('+s.id+',\'gpa\',this.value);cgpaColor('+s.id+')">'+
+        '<input class="gpa-input gpa-sem-cred" type="number" min="1" max="30" placeholder="Credit Hours" value="'+(s.credits===''?'':s.credits)+'" oninput="cgpaUpd('+s.id+',\'credits\',this.value)">'+
+        '<button class="gpa-del" onclick="cgpaDelSem('+s.id+')">&#xD7;</button>'+
+      '</div>';
+    c.appendChild(d);
+    if (s.gpa!=='') cgpaColor(s.id);
+  }
+  cgpaRecalc();
+}
+
+function cgpaColor(id) {
+  var el=document.getElementById('cgpa-gi-'+id);
+  if(!el) return;
+  el.classList.remove('grade-col-a','grade-col-b','grade-col-c','grade-col-d','grade-col-f');
+  var v=parseFloat(el.value);
+  if(isNaN(v)) return;
+  if(v>=3.7) el.classList.add('grade-col-a');
+  else if(v>=3.0) el.classList.add('grade-col-b');
+  else if(v>=2.0) el.classList.add('grade-col-c');
+  else if(v>=1.0) el.classList.add('grade-col-d');
+  else el.classList.add('grade-col-f');
+}
+
+function cgpaUpd(id,field,val) {
+  for(var i=0;i<cgpaSems.length;i++) {
+    if(cgpaSems[i].id===id){cgpaSems[i][field]=val;break;}
+  }
+  cgpaRecalc();
+}
+
+function cgpaDelSem(id) {
+  cgpaSems=cgpaSems.filter(function(s){return s.id!==id;});
+  cgpaRenderSems();
+}
+
+function cgpaClearAll() {
+  cgpaSems=[];
+  cgpaRenderSems();
+}
+
+function cgpaRecalc() {
+  if(!cgpaSems.length){cgpaSetRes(0,true);return;}
+  var tp=0,tc=0,best=-1;
+  for(var i=0;i<cgpaSems.length;i++){
+    var s=cgpaSems[i];
+    var g=parseFloat(s.gpa),c=parseFloat(s.credits);
+    if(isNaN(g)||isNaN(c)||c<=0) continue;
+    tp+=g*c; tc+=c; if(g>best) best=g;
+  }
+  var cgpa=tc>0?tp/tc:0;
+  cgpaSetRes(cgpa,false);
+  document.getElementById('cgpa-s-sems').textContent=cgpaSems.length;
+  document.getElementById('cgpa-s-cred').textContent=tc;
+  document.getElementById('cgpa-s-pts').textContent=tp.toFixed(2);
+  document.getElementById('cgpa-s-best').textContent=best>=0?best.toFixed(2):'—';
+}
+
+function cgpaSetRes(val,empty) {
+  document.getElementById('cgpa-num').textContent=val.toFixed(2);
+  document.getElementById('cgpa-bar').style.width=Math.min((val/4)*100,100)+'%';
+  var d=gpaDesc(val,empty);
+  document.getElementById('cgpa-pill').textContent=d.p;
+  document.getElementById('cgpa-desc').textContent=d.d;
+}
+
+function gpaDesc(v,empty) {
+  if(empty||v===0) return {p:'—',d:'Enter data to calculate'};
+  if(v>=3.7)  return {p:'A',  d:'Distinction / Excellent'};
+  if(v>=3.3)  return {p:'A-', d:'Very Good / Magna Cum Laude'};
+  if(v>=3.0)  return {p:'B+', d:'Good / First Division'};
+  if(v>=2.7)  return {p:'B',  d:'Above Average'};
+  if(v>=2.3)  return {p:'B-', d:'Average'};
+  if(v>=2.0)  return {p:'C',  d:'Satisfactory / Pass'};
+  if(v>=1.0)  return {p:'D',  d:'Below Average'};
+  return {p:'F', d:'Fail — Below Passing Grade'};
+}
+
+function gpaRenderScale() {
+  var sg=document.getElementById('scale-grid');
+  sg.innerHTML='';
+  for(var i=0;i<gpaGradeScale.length;i++){
+    var it=gpaGradeScale[i];
+    var d=document.createElement('div');
+    d.className='gpa-scale-item';
+    d.innerHTML='<span class="gpa-scale-g">'+it.g+'</span><span class="gpa-scale-p">'+it.p.toFixed(1)+' pts</span>';
+    sg.appendChild(d);
+  }
+  var cg=document.getElementById('class-grid');
+  cg.innerHTML='';
+  for(var j=0;j<gpaCgpaClass.length;j++){
+    var cl=gpaCgpaClass[j];
+    var d2=document.createElement('div');
+    d2.className='gpa-class-item';
+    d2.innerHTML='<div class="gpa-class-name">'+cl.name+'</div><div class="gpa-class-range">'+cl.range+'</div>';
+    cg.appendChild(d2);
+  }
+}
+
+function gpaEsc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+// Init with empty rows
+gpaAddRow('',  '', 3);
+gpaAddRow('',  '', 3);
+gpaAddRow('',  '', 2);
+cgpaAddSem('Semester 1','','');
+cgpaAddSem('Semester 2','','');
+</script>
+
+</body>
+</html>
